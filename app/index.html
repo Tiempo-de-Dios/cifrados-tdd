@@ -1811,7 +1811,9 @@ function trabajando(btn, promesa) {
     return r;
   };
 });
-const ocupado = () => st.editando || st.arrastrando || escribiendo() || hayDatosSinGuardar() || !!document.querySelector("dialog[open]");
+// en la presentación tampoco: redibujarla o recargarla a media lectura la regresa arriba (lo pendiente se aplica al salir de ella)
+const enPresentacion = () => !!document.querySelector(".inicio");
+const ocupado = () => st.editando || st.arrastrando || escribiendo() || hayDatosSinGuardar() || !!document.querySelector("dialog[open]") || enPresentacion();
 let renderPend = false, recargaPend = false;
 let _sincAuto = false, _sincTimer = null;
 /** Para lo que llega en segundo plano (listas de la nube, etc.): si estás escribiendo, espera. */
@@ -5163,7 +5165,8 @@ function enlazarLogin() {
     const habia = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!habia) return;
-      if (ocupado()) { recargaPend = true; toast("Hay una versión nueva de CifraDios: se pone sola cuando termines de escribir."); }
+      if (enPresentacion()) recargaPend = true;
+      else if (ocupado()) { recargaPend = true; toast("Hay una versión nueva de CifraDios: se pone sola cuando termines de escribir."); }
       else location.reload();
     });
     navigator.serviceWorker.register("sw.js").catch(() => {});
