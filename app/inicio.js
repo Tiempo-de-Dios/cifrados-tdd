@@ -27,7 +27,7 @@
 
   const LOGO = `<img src="app-favicon.png" width="34" height="34" alt="" class="i-logo">`;
   const nav = logueado => `<header class="i-nav"><a href="#conoce" class="i-marca">${LOGO}<span><b>CifraDios</b><small>Tiempo de Dios</small></span></a>
-    <nav><a href="#planes" class="i-lnk">Planes</a><button class="i-dm-btn" id="demoTheme" title="Ver las pantallas de muestra en día o en noche">${demo.oscuro ? "☀️" : "🌙"}</button>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
+    <nav><a href="#planes" class="i-lnk">Planes</a>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
 
   // ========== Demos interactivos: datos ==========
   const DEMO_SONGS = [
@@ -88,7 +88,7 @@
   ];
   const dSong = id => DEMO_SONGS.find(c => c.id === id);
   let mm = null; // animaciones del recorrido (gsap.matchMedia), para deshacerlas al repintar
-  const demo = { vista: "lib", cancionId: null, oscuro: ss.get("ini-oscuro", true), tab: "tdd", tonos: 0, notacion: "americano", setIdx: 0, setCancion: null, pdfColor: "#7E5BD0" };
+  const demo = { vista: "lib", cancionId: null, tab: "tdd", tonos: 0, notacion: "americano", setIdx: 0, setCancion: null, pdfColor: "#7E5BD0" };
 
   // ========== Demos interactivos: renderizado ==========
   function demoPhoneHTML() {
@@ -157,7 +157,7 @@
   // ========== Recorrido: un solo celular, una pantalla por capítulo ==========
   // Cada capítulo lleva su propio marco: con animación van todos encimados en el mismo lugar y se ven como uno solo;
   // sin animación (sin GSAP o con «reducir movimiento») cada capítulo se queda con su pantalla al lado.
-  const pantalla = (cap, id, html) => `<div class="i-rec-p" data-cap="${cap}"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen${demo.oscuro ? "" : " demo-light"}" id="${id}">${html}</div></div></div>`;
+  const pantalla = (cap, id, html) => `<div class="i-rec-p" data-cap="${cap}"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="${id}">${html}</div></div></div>`;
   const capitulo = (cap, lado, rotulo, titulo, texto) => `<div class="i-rec-t ${lado}" data-cap="${cap}"><span class="i-eyebrow">${rotulo}</span><h2>${titulo}</h2><p>${texto}</p></div>`;
   const setListaHTML = () => `<div class="i-af-band"><b>Misa dominical <span class="i-m-live">● En vivo</span></b></div><div class="i-af-body" id="demoSetBody">${demoSetHTML(demo.setIdx)}</div>`;
   const pantallaPdf = () => `<div class="i-af-band"><b>Exportar PDF</b><small>Colores y logo</small></div><div class="i-af-body">${mockPdfHTML()}</div>`;
@@ -401,10 +401,10 @@
         gsap.set([1, 2, 3, 4].map(T), { autoAlpha: 0, y: 40, yPercent: ancho ? -50 : 0 });
         gsap.set([1, 2, 3, 4, 5].map(P), { autoAlpha: 0 });
         // onUpdate va en la línea de tiempo (no en el ScrollTrigger): con scrub suavizado sigue avanzando después del último scroll
-        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: () => alAvanzar(tl.time()), scrollTrigger: { trigger: escena, start: () => "top " + barra.offsetHeight, end: () => "+=" + Math.round(innerHeight * 5.5), pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
-        // Portada: el celular asoma recostado y se levanta mientras el título se va
-        tl.fromTo(tel, { x: 0, y: () => alto() * 0.4 + dy(), rotationX: 22, rotationY: 0, scale: base * 1.06 }, { y: dy, rotationX: 0, scale: base, duration: 1 }, 0)
-          .to(T(0), { autoAlpha: 0, y: -60, duration: 0.6 }, 0)
+        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: () => alAvanzar(tl.time()), scrollTrigger: { trigger: escena, start: () => "top " + barra.offsetHeight, end: () => "+=" + Math.round(innerHeight * 5.5), pin: true, scrub: ScrollTrigger.isTouch === 1 ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+        // Portada: solo el texto; con el primer scroll el celular entra subiendo con fade mientras el título se va
+        tl.fromTo(tel, { x: 0, y: () => alto() * 0.4 + dy(), rotationX: 22, rotationY: 0, scale: base * 1.06, autoAlpha: 0 }, { y: dy, rotationX: 0, scale: base, autoAlpha: 1, duration: 1, ease: "power4.out" }, 0)
+          .to(T(0), { autoAlpha: 0, y: -60, duration: 0.35, ease: "power2.out" }, 0)
           // 1 · Transporte y tonos: se hace a la derecha y se perfila
           .to(tel, { x: dx, rotationY: -giro, duration: 1 }, 1)
           .to(P(0), { autoAlpha: 0, duration: 0.3 }, 1.35).to(P(1), { autoAlpha: 1, duration: 0.3 }, 1.35)
@@ -468,14 +468,6 @@
       // Celular: pestañas
       const tabBtn = e.target.closest("[data-demo-tab]");
       if (tabBtn) { demo.tab = tabBtn.dataset.demoTab; updatePhone(); return; }
-      // Día/noche de las pantallas de muestra
-      if (e.target.closest("#demoTheme")) {
-        demo.oscuro = !demo.oscuro; ss.set("ini-oscuro", demo.oscuro);
-        $$(".i-phone-screen").forEach(s => s.classList.toggle("demo-light", !demo.oscuro));
-        const btn = $("#demoTheme");
-        if (btn) btn.textContent = demo.oscuro ? "☀️" : "🌙";
-        return;
-      }
       // Transposición: cambiar tono
       const tonoBtn = e.target.closest("[data-demo-tonos]");
       if (tonoBtn) {

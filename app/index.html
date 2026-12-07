@@ -321,6 +321,7 @@ a.ctl{text-decoration:none;color:var(--fg)}
   .secchips button{flex:none}
 }
 /* sin zoom: se ve y se usa como app */
+html:has(.inicio),html:has(.inicio) body{overscroll-behavior:auto}
 html{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .setflechas{display:inline-flex;gap:8px}
 .setflechas .flt{display:none}
@@ -792,8 +793,6 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .i-logo{border-radius:9px;display:block}
 .i-lnk{border:0;margin-inline:8px;padding:10px 2px;color:inherit;font:600 14px var(--body);text-decoration:none;cursor:pointer;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 6px)/0 1px no-repeat;transition:background-size .35s var(--ease)}
 .i-lnk:hover{background-size:100% 1px}
-.i-dm-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--linea);background:transparent;color:inherit;font-size:16px;cursor:pointer;display:grid;place-items:center;transition:border-color .25s var(--ease)}
-.i-dm-btn:hover{border-color:var(--fg)}
 .i-btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--flame);background:var(--flame);color:#fff;font:600 16px var(--body);text-decoration:none;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease)}
 .i-btn:hover:not(:disabled){background:transparent;color:var(--flame)}
 .i-btn:disabled{opacity:.85;cursor:progress}
@@ -822,10 +821,9 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .i-phone-wrap{display:flex;justify-content:center}
 .i-phone{position:relative;overflow:hidden;flex-shrink:0;width:280px;height:560px;border-radius:44px;background:var(--night);border:1px solid rgba(255,255,255,.28)}
 .i-phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:0 0 14px 14px;background:#000;z-index:2}
-/* Pantallas de muestra: imitan la app. Noche por omisión; con .demo-light (botón ☀️/🌙) el contenido va en crema, como el tema Día */
+/* Pantallas de muestra: imitan la app, siempre en Noche */
 .i-phone-screen{--bg:var(--night);--fg:#fff;--tenue:rgba(255,255,255,.68);--linea:rgba(255,255,255,.18);display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--night);color:#fff}
 .i-phone-screen{position:absolute;inset:0;height:auto;border-radius:43px}
-.demo-light{--bg:var(--crema);--fg:var(--night);--tenue:rgba(27,28,26,.64);--linea:rgba(27,28,26,.16);background:var(--crema);color:var(--night)}
 .i-ps-band,.i-af-band,.i-ps-mini{--bg:var(--night);--fg:#fff;--tenue:rgba(255,255,255,.68);--linea:rgba(255,255,255,.18);--ok:#8CC3C8;background:var(--night);color:#fff}
 .i-ps-band{padding:38px 14px 0;flex-shrink:0;border-bottom:1px solid var(--linea)}
 .i-ps-bandtop{display:flex;align-items:center;gap:8px;padding-bottom:4px}
@@ -908,7 +906,7 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .i-rec-textos,.i-rec-tel{display:contents}
 .i-rec-t{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .i-rec-p{grid-column:2;display:flex;justify-content:center}
-.i-rec-t:nth-child(1){grid-row:1;grid-column:1/-1;align-items:stretch}.i-rec-p:nth-child(1){grid-row:2;grid-column:1/-1}
+.i-rec-t:nth-child(1){grid-row:1;grid-column:1/-1;align-items:stretch;justify-content:center;min-height:calc(100vh - 65px - clamp(40px,6vw,72px));min-height:calc(100svh - 65px - clamp(40px,6vw,72px))}.i-rec-p:nth-child(1){grid-row:2;grid-column:1/-1}
 .i-rec-t:nth-child(2),.i-rec-p:nth-child(2){grid-row:3}.i-rec-t:nth-child(3),.i-rec-p:nth-child(3){grid-row:4}
 .i-rec-t:nth-child(4),.i-rec-p:nth-child(4){grid-row:5}.i-rec-t:nth-child(5),.i-rec-p:nth-child(5){grid-row:6}
 .i-rec-fin{display:none}
@@ -919,10 +917,10 @@ textarea.letra{font:500 15px/1.6 var(--mono);min-height:360px}
 .i-rec .i-m-logo{width:30px;height:30px;font-size:15px}.i-rec .i-m-cover b{font-size:16px}
 .i-rec .i-m-page{padding:12px}.i-rec .i-m-titulo{font-size:15px}.i-rec .i-m-letra{font-size:11px;margin-bottom:3px}.i-rec .i-m-sec{margin-top:8px}
 .i-rec .i-pdf-colors{gap:5px;padding:2px 2px 10px}.i-rec .i-pdf-dot{width:18px;height:18px}
-.i-rec.vivo .i-rec-escena{display:block;position:relative;max-width:none;height:calc(100vh - var(--nav,65px));height:calc(100dvh - var(--nav,65px));padding:0;overflow:hidden}
+.i-rec.vivo .i-rec-escena{display:block;position:relative;max-width:none;height:calc(100vh - var(--nav,65px));height:calc(100svh - var(--nav,65px));padding:0;overflow:hidden}
 .i-rec.vivo .i-rec-textos{display:block;position:absolute;inset:0;z-index:2;max-width:var(--i-max);margin:0 auto;pointer-events:none}
 .i-rec.vivo .i-rec-t{position:absolute;pointer-events:auto}
-.i-rec.vivo .i-rec-hero{top:clamp(24px,6vh,72px);left:max(var(--m),env(safe-area-inset-left,0px));right:max(var(--m),env(safe-area-inset-right,0px))}
+.i-rec.vivo .i-rec-hero{top:0;bottom:0;min-height:0;left:max(var(--m),env(safe-area-inset-left,0px));right:max(var(--m),env(safe-area-inset-right,0px))}
 .i-rec.vivo .i-rec-t.izq,.i-rec.vivo .i-rec-t.der{top:50%;width:min(42%,520px)}
 .i-rec.vivo .i-rec-t.izq{left:max(var(--m),env(safe-area-inset-left,0px))}
 .i-rec.vivo .i-rec-t.der{right:max(var(--m),env(safe-area-inset-right,0px))}
@@ -1703,7 +1701,10 @@ window.addEventListener("scroll", () => { if (ruta().v === "libreria") scrollLib
 // Sin zoom (se ve y se usa como app): pellizcar en iPhone, Ctrl/⌘ + rueda o + / − / 0 en la computadora.
 // Para la letra están A− y A+ en la canción.
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
-document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+const sinPellizco = e => { if (e.touches && e.touches.length > 1) e.preventDefault(); };
+// en la página pública se quita: un touchmove no pasivo hace que el scroll espere a JS y se traba mientras corre la animación
+const pellizco = activo => document[activo ? "addEventListener" : "removeEventListener"]("touchmove", sinPellizco, { passive: false });
+pellizco(true);
 // Ojo para ver la contraseña: se agrega solo a todo campo de contraseña que aparezca (login, crear y cambiar contraseña).
 const OJO = { ver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   tapar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>' };
@@ -1964,11 +1965,12 @@ function render() {
   if (D.modo === "red" && (!D.pinRed() || !yo() || !miPerfil())) { app.innerHTML = vRedEntrar(); enlazarRedEntrar(); return; }
   // página pública: inicio, planes y suscripción (se ve con o sin sesión)
   const r0 = ruta();
-  if (["conoce", "planes", "suscribir"].includes(r0.v) && window.INICIO) { app.innerHTML = INICIO.vista(r0, { logueado: !!yo() }); INICIO.enlazar(r0); return; }
+  if (["conoce", "planes", "suscribir"].includes(r0.v) && window.INICIO) { pellizco(false); app.innerHTML = INICIO.vista(r0, { logueado: !!yo() }); INICIO.enlazar(r0); return; }
+  pellizco(true);
   if (window.INICIO) INICIO.salir(); // fuera de la página pública no queda viva su animación de scroll
   if (D.nube && !yo()) {
     // quien nunca ha entrado en este dispositivo ve primero el inicio; quien ya entró antes, el login
-    if (r0.v !== "entrar" && !ls.get("cifrados-ya-entro", false) && window.INICIO) { app.innerHTML = INICIO.vista({ v: "conoce", p: [] }, { logueado: false }); INICIO.enlazar({ v: "conoce", p: [] }); return; }
+    if (r0.v !== "entrar" && !ls.get("cifrados-ya-entro", false) && window.INICIO) { pellizco(false); app.innerHTML = INICIO.vista({ v: "conoce", p: [] }, { logueado: false }); INICIO.enlazar({ v: "conoce", p: [] }); return; }
     app.innerHTML = vLogin(); enlazarLogin(); return;
   }
   if (yo()) { ls.set("cifrados-ya-entro", true); if (r0.v === "entrar") history.replaceState(null, "", "#libreria"); }
