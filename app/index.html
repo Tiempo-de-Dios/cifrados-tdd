@@ -2292,23 +2292,24 @@ function deslizar(el, fn) {
     window.addEventListener("pointermove", mu);
     window.addEventListener("pointerup", fu);
   });
-  // trackpad: two-finger horizontal swipe genera wheel events
-  let wdx = 0, wTimer = 0, wBusy = false;
+  // trackpad: deslizar con dos dedos manda eventos «wheel»; un deslizamiento = una sola canción
   el.addEventListener("wheel", e => {
     if (noAnim()) return;
-    if (wBusy) { wdx = 0; return; }
-    if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.2) { wdx = 0; return; }
-    wdx += e.deltaX;
-    clearTimeout(wTimer);
-    wTimer = setTimeout(() => { wdx = 0; }, 300);
-    if (Math.abs(wdx) > 120) {
-      const d = wdx > 0 ? 1 : -1; wdx = 0; wBusy = true;
+    const r = _rueda;
+    clearTimeout(r.timer);
+    r.timer = setTimeout(() => { r.dx = 0; r.bloqueada = false; }, 250); // 250 ms sin eventos = el gesto (y su inercia) terminó
+    if (r.bloqueada) return;
+    if (Math.abs(e.deltaX) < Math.abs(e.deltaY) * 1.2) { r.dx = 0; return; }
+    r.dx += e.deltaX;
+    if (Math.abs(r.dx) > 120) {
+      const d = r.dx > 0 ? 1 : -1; r.dx = 0; r.bloqueada = true;
       _scrollPos[location.hash] = window.scrollY;
       fn(d, false);
-      setTimeout(() => { wBusy = false; }, 800);
     }
   }, { passive: true });
 }
+// Fuera de deslizar(): la canción nueva vuelve a llamarlo y la inercia de macOS (hasta ~2 s después de soltar) la seguía pasando.
+const _rueda = { dx: 0, bloqueada: false, timer: 0 };
 
 // Avance automático al fondo de la canción en un set
 let _fondoTimer = 0, _fondoBar = null, _fondoClean = null;
