@@ -26,7 +26,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const ROLES = ["admin", "musico", "lector"];
-const APP = Deno.env.get("APP_URL") || "https://cifrados.tiempodedios.mx";
+const APP = Deno.env.get("APP_URL") || "https://cifrados.tiempodedios.mx/app";
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const correoValido = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 const esc = (s: string) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]!));

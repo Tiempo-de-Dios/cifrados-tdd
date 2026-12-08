@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>/* La app vivía en la raíz: sus ligas viejas (#libreria, #set/…, invitaciones y recuperación de Supabase) y la app instalada siguen en /app/ */
+(function () {
+  var h = location.hash, q = location.search;
+  var instalada = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (instalada || /[?&](code|token|error)=/.test(q) || (h && !/^#(conoce|planes|recorrido)?$/.test(h))) location.replace("/app/" + q + h);
+  else if (h === "#conoce") history.replaceState(null, "", location.pathname + q);
+})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CifraDios · Cifrados y sets para ministerios de música católica</title>
+<meta name="description" content="La app de cifrados para ministerios de música católica: acordes, letras, transporte de tono, sets litúrgicos y pistas, sincronizados en el celular de todos. Tiempo de Dios.">
+<link rel="canonical" href="https://cifrados.tiempodedios.mx/">
+<meta property="og:title" content="CifraDios · Tiempo de Dios">
+<meta property="og:description" content="Cifrados, letras y sets litúrgicos para tu ministerio de música católica. Cada quien en su tono, todos en la misma página.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://cifrados.tiempodedios.mx/">
+<meta property="og:image" content="https://cifrados.tiempodedios.mx/app/app-icono-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="/app/icono-app.svg?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="/app/app-favicon.png?v=2">
+<link rel="apple-touch-icon" href="/app/app-touch-180.png?v=2">
+<meta name="theme-color" content="#1B1C1A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/app/tema.css">
+<link rel="stylesheet" href="/app/inicio.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:65px}
+body{background:var(--night);color:#fff;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="inicio"><header class="i-nav"><a href="/" class="i-marca"><img src="/app/app-favicon.png" width="34" height="34" alt="" class="i-logo"><span><b>CifraDios</b><small>Tiempo de Dios</small></span></a>
+  <nav><a href="#planes" class="i-lnk">Planes</a><a href="/app/#entrar" class="i-btn sm ghost" id="iEntrar">Entrar</a></nav></header>
+
+  <section class="i-hero i-rec" id="recorrido"><div class="i-rec-escena" id="recEscena">
+    <div class="i-rec-textos">
+      <div class="i-rec-t i-rec-hero" data-cap="0"><div class="i-hero-txt">
+        <div class="i-hero-tit"><span class="i-eyebrow">Música católica · Tiempo de Dios</span>
+        <h1>Tus cifrados,<br><em>listos para alabar.</em></h1></div>
+        <div class="i-hero-lado"><p class="i-hero-sub">La app para que tu ministerio toque cada canción en el tono correcto: acordes, letras y sets para la misa y el ensayo, sincronizados en el celular de todos.</p>
+        <div class="i-ctas"><a href="/app/#suscribir/gratis" class="i-btn lg">Empieza gratis</a><a href="#planes" class="i-btn ghost claro">Ver planes</a></div>
+        <p class="i-mini">Sin tarjeta · Celular, tablet y computadora</p></div>
+      </div></div>
+      <div class="i-rec-t izq" data-cap="1"><span class="i-eyebrow">Transporte y tonos</span><h2>Cada quien en <em>su tono,</em> sin errores.</h2><p>Sube o baja el tono y los acordes se acomodan solos. Cada voz guarda el suyo; al abrir un set, todos ven la canción en su tono.</p></div>
+      <div class="i-rec-t der" data-cap="2"><span class="i-eyebrow">Sets en vivo</span><h2>Del ensayo a la misa, <em>todos juntos.</em></h2><p>Arma el set por momentos litúrgicos. Quien dirige marca la canción y la sección, y en el celular de todos cambia al momento.</p></div>
+      <div class="i-rec-t izq" data-cap="3"><span class="i-eyebrow">PDF con tu marca</span><h2>Cancioneros <em>profesionales,</em> listos para imprimir.</h2><p>Portada, índice y los colores de tu ministerio. Una o dos columnas, con la estructura que elijas para cada canción.</p></div>
+      <div class="i-rec-t der" data-cap="4"><span class="i-eyebrow">Señas para dirigir</span><h2>Un lenguaje <em>sin palabras</em> para tu equipo.</h2><p>Señas con las manos para indicar verso, coro, puente, repetir o terminar. Todos las aprenden en la app.</p></div>
+    </div>
+    <!-- las pantallas de muestra las pinta inicio.js (presentacion) -->
+    <div class="i-rec-tel" id="recTel">
+      <div class="i-rec-p" data-cap="0"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="demoPhone"></div></div></div>
+      <div class="i-rec-p" data-cap="1"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="demoTonos"></div></div></div>
+      <div class="i-rec-p" data-cap="2"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="demoSetScreen"></div></div></div>
+      <div class="i-rec-p" data-cap="3"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="demoPdfScreen"></div></div></div>
+      <div class="i-rec-p" data-cap="4"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="demoSenas"></div></div></div>
+      <div class="i-rec-p i-rec-fin" data-cap="5" aria-hidden="true"><div class="i-phone"><div class="i-rec-blanco"></div></div></div>
+    </div>
+  </div></section>
+
+  <section class="i-sec reveal"><div class="i-wrap">
+    <h2>Y mucho <em>más</em></h2>
+    <div class="i-grid"><div class="i-feat"><h3>Funciona sin internet</h3><p>Tu música guardada en el celular. Toca aunque no haya señal.</p></div><div class="i-feat"><h3>Banco del colectivo</h3><p>Canciones de Tiempo de Dios y del colectivo, siempre en su última versión.</p></div><div class="i-feat"><h3>Pistas con cambio de tono</h3><p>Sube o baja el tono de la pista para que suene como tu voz.</p></div><div class="i-feat"><h3>Importa lo que ya tienes</h3><p>ChordPro, SongbookPro o pega «acordes arriba» y se arma solo.</p></div><div class="i-feat"><h3>Vista minimalista</h3><p>Solo los acordes y la letra, sin distracciones. Cada quien la elige.</p></div><div class="i-feat"><h3>Modo oscuro</h3><p>Día, noche y automático. Se ve bien en cualquier luz.</p></div></div>
+  </div></section>
+
+  <div class="i-chips" aria-hidden="true"><div class="i-chips-row">
+    <span class="i-chip">Tonos por artista</span><span class="i-chip">Sets litúrgicos</span><span class="i-chip">En vivo</span><span class="i-chip">Voces</span><span class="i-chip">PDF con tu marca</span><span class="i-chip">Sin internet</span><span class="i-chip">Banco del colectivo</span><span class="i-chip">Señas</span>
+  </div></div>
+
+  <section class="i-sec alt reveal" id="planes"><div class="i-wrap">
+    <h2>Elige tu <em>plan</em></h2><p class="i-sub">Precio por ministerio, no por persona: todo tu equipo entra.</p>
+    <div class="i-periodo" role="radiogroup" aria-label="Periodo de pago"><button role="radio" aria-checked="true" class="on" data-periodo="mes">Mensual</button><button role="radio" aria-checked="false" class="" data-periodo="anual">Anual <span>2 meses gratis</span></button></div>
+    <!-- inicio.js vuelve a pintar las tarjetas con PLANES; si cambian los planes, actualízalos aquí también (es lo que leen los buscadores) -->
+    <div class="i-planes"><article class="i-plan">
+      <h3>Gratis</h3><p class="i-lema">Para empezar a tocar</p>
+      <p class="i-precio"><b>$0</b><small>para siempre</small></p>
+      <p class="i-ahorro gris">Sin tarjeta</p>
+      <a href="/app/#suscribir/gratis" class="i-btn ghost full">Empezar gratis</a>
+      <ul><li>1 persona: tú y tus cifrados</li><li>Tu librería personal (hasta 30 canciones)</li><li>Banco de canciones de Tiempo de Dios</li><li>Transponer, capo y notación: C D E · Do Re Mi · 1 4 5</li><li>Solo letra y desplazamiento automático</li><li>Guarda tu tono en cada canción</li><li>1 set activo</li></ul></article><article class="i-plan dest">
+      <span class="i-badge">El favorito de los ministerios</span>
+      <h3>Básico</h3><p class="i-lema">Para tu ministerio</p>
+      <p class="i-precio"><b>$199</b><small>MXN al mes</small></p>
+      <p class="i-ahorro gris">Por ministerio · 10 personas</p>
+      <a href="/app/#suscribir/basico" class="i-btn full">Suscribirme</a>
+      <ul><li>10 personas incluidas · +$19 por persona extra</li><li>Todo lo de Gratis</li><li>Canciones y sets ilimitados</li><li>Sets litúrgicos por momentos de la misa</li><li>Tu ministerio con integrantes y roles</li><li>El tono de cada voz, a la mano</li><li>PDF de tus sets (1 o 2 columnas, portada e índice)</li><li>En vivo: quien dirige marca y todos lo siguen</li><li>Voz principal y coros por sección</li></ul></article><article class="i-plan">
+      <h3>Pro</h3><p class="i-lema">Para equipos que van con todo</p>
+      <p class="i-precio"><b>$349</b><small>MXN al mes</small></p>
+      <p class="i-ahorro gris">Por ministerio · 10 personas</p>
+      <a href="/app/#suscribir/pro" class="i-btn ghost full">Suscribirme</a>
+      <ul><li>10 personas incluidas · +$29 por persona extra</li><li>Todo lo de Básico</li><li>Pistas que cambian de tono y velocidad</li><li>Sets compartidos con otros ministerios</li><li>PDF con el logo y los colores de tu ministerio</li><li>Importa SongbookPro, ChordPro y «acordes arriba»</li><li>Red local: toquen sin internet en eventos</li><li>Respaldo y exportación</li><li>✨ Foto o PDF → cifrado: 100 páginas al mes (muy pronto)</li></ul></article></div>
+    <p class="i-nota">Pesos mexicanos con IVA incluido. ¿Son más de 10? Cada persona extra se suma a tu plan. Cambia de plan o cancela cuando quieras.</p>
+  </div></section>
+
+  <section class="i-sec reveal"><div class="i-wrap i-pasos">
+    <h2>Así de <em>fácil</em></h2>
+    <ol><li><b>Elige tu plan</b><span>Gratis para probar, Básico o Pro para todo tu ministerio.</span></li>
+      <li><b>Crea tu cuenta</b><span>Te llega un correo para poner tu contraseña.</span></li>
+      <li><b>Invita a tu equipo</b><span>Músicos y voces entran a los sets y guardan su tono.</span></li>
+      <li><b>¡A tocar!</b><span>Del ensayo a la misa, todos en la misma página.</span></li></ol>
+  </div></section>
+
+  <section class="i-cierre reveal"><div class="i-wrap">
+    <h2>Que la música lleve a <em>Dios.</em></h2>
+    <p>Nosotros nos encargamos de que los acordes estén en orden.</p>
+    <a href="/app/#suscribir/basico" class="i-btn lg">Empezar con mi ministerio</a>
+  </div></section>
+
+  <footer class="i-pie"><div class="i-wrap"><img src="/app/app-favicon.png" width="34" height="34" alt="" class="i-logo"><span>CifraDios · hecho con ♥ por Tiempo de Dios</span><span class="sp"></span><a href="/app/#entrar">Entrar</a></div></footer>
+</div>
+<script src="/app/cifrado.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="/app/inicio.js"></script>
+<script>INICIO.presentacion();</script>
+</body>
+</html>

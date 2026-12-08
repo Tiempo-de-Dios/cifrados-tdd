@@ -1,7 +1,8 @@
-/* Página pública de CifraDios: inicio, planes y suscripción (pago SIMULADO, todavía sin Stripe ni ningún cobro).
-   Rutas: #conoce (inicio), #planes (inicio en la sección de planes), #suscribir/<gratis|basico|pro> (registro y pago).
-   Al terminar manda al login (#entrar) con el correo ya escrito.
-   window.INICIO = { vista(r), enlazar(r), salir() } — los usa render() en index.html. */
+/* Página pública de CifraDios y suscripción (pago SIMULADO, todavía sin Stripe ni ningún cobro).
+   - La página pública (inicio y planes) es sitio/index.html, en la raíz del sitio: su texto está en ese HTML y aquí
+     se pintan las pantallas de muestra y se arma el recorrido con GSAP → INICIO.presentacion().
+   - La suscripción vive en la app: /app/#suscribir/<gratis|basico|pro>; al terminar manda al login (#entrar) con el
+     correo ya escrito → INICIO.vista(r) y INICIO.enlazar(r), que usa render() en app/index.html. */
 (function () {
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -26,8 +27,8 @@
   const ponFlujo = f => ss.set("ini-flujo", f);
 
   const LOGO = `<img src="app-favicon.png" width="34" height="34" alt="" class="i-logo">`;
-  const nav = logueado => `<header class="i-nav"><a href="#conoce" class="i-marca">${LOGO}<span><b>CifraDios</b><small>Tiempo de Dios</small></span></a>
-    <nav><a href="#planes" class="i-lnk">Planes</a>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
+  const nav = logueado => `<header class="i-nav"><a href="/" class="i-marca">${LOGO}<span><b>CifraDios</b><small>Tiempo de Dios</small></span></a>
+    <nav><a href="/#planes" class="i-lnk">Planes</a>${logueado ? `<a href="#libreria" class="i-btn sm">Abrir la app →</a>` : `<a href="#entrar" class="i-btn sm ghost">Entrar</a>`}</nav></header>`;
 
   // ========== Demos interactivos: datos ==========
   const DEMO_SONGS = [
@@ -157,8 +158,6 @@
   // ========== Recorrido: un solo celular, una pantalla por capítulo ==========
   // Cada capítulo lleva su propio marco: con animación van todos encimados en el mismo lugar y se ven como uno solo;
   // sin animación (sin GSAP o con «reducir movimiento») cada capítulo se queda con su pantalla al lado.
-  const pantalla = (cap, id, html) => `<div class="i-rec-p" data-cap="${cap}"><div class="i-phone"><div class="i-phone-notch"></div><div class="i-phone-screen" id="${id}">${html}</div></div></div>`;
-  const capitulo = (cap, lado, rotulo, titulo, texto) => `<div class="i-rec-t ${lado}" data-cap="${cap}"><span class="i-eyebrow">${rotulo}</span><h2>${titulo}</h2><p>${texto}</p></div>`;
   const setListaHTML = () => `<div class="i-af-band"><b>Misa dominical <span class="i-m-live">● En vivo</span></b></div><div class="i-af-body" id="demoSetBody">${demoSetHTML(demo.setIdx)}</div>`;
   const pantallaPdf = () => `<div class="i-af-band"><b>Exportar PDF</b><small>Colores y logo</small></div><div class="i-af-body">${mockPdfHTML()}</div>`;
 
@@ -212,16 +211,7 @@
       <div class="i-m-sena"><span>⬆️</span><div><b>Subir tono</b><small>Pulgar arriba</small></div></div>
     </div>`;
 
-  // ---------- Tarjetas y funciones extra ----------
-  const FUNCIONES_EXTRA = [
-    ["📶", "Funciona sin internet", "Tu música guardada en el celular. Toca aunque no haya señal."],
-    ["🤝", "Banco del colectivo", "Canciones de Tiempo de Dios y del colectivo, siempre en su última versión."],
-    ["🎵", "Pistas con cambio de tono", "Sube o baja el tono de la pista para que suene como tu voz."],
-    ["✏️", "Importa lo que ya tienes", "ChordPro, SongbookPro o pega «acordes arriba» y se arma solo."],
-    ["👁️", "Vista minimalista", "Solo los acordes y la letra, sin distracciones. Cada quien la elige."],
-    ["🌙", "Modo oscuro", "Día, noche y automático. Se ve bien en cualquier luz."],
-  ];
-
+  // ---------- Tarjetas de planes ----------
   function tarjetaPlan(p) {
     const n = precio(p, est.anual);
     return `<article class="i-plan ${p.destacado ? "dest" : ""}">
@@ -229,70 +219,8 @@
       <h3>${esc(p.nombre)}</h3><p class="i-lema">${esc(p.lema)}</p>
       <p class="i-precio"><b>${n === 0 ? "$0" : dinero(n)}</b><small>${n === 0 ? "para siempre" : est.anual ? "MXN al año" : "MXN al mes"}</small></p>
       ${p.mes && est.anual ? `<p class="i-ahorro">2 meses gratis: ahorras ${dinero(p.mes * 2)}</p>` : p.mes ? `<p class="i-ahorro gris">Por ministerio · ${p.incluye} personas</p>` : `<p class="i-ahorro gris">Sin tarjeta</p>`}
-      <a href="#suscribir/${p.id}" class="i-btn ${p.destacado ? "" : "ghost"} full">${p.mes ? "Suscribirme" : "Empezar gratis"}</a>
+      <a href="/app/#suscribir/${p.id}" class="i-btn ${p.destacado ? "" : "ghost"} full">${p.mes ? "Suscribirme" : "Empezar gratis"}</a>
       <ul>${p.cosas.map(c => `<li>${esc(c)}</li>`).join("")}</ul></article>`;
-  }
-
-  // ---------- Página de inicio (línea visual de Tiempo de Dios, con demos interactivos) ----------
-  function vConoce(r, logueado) {
-    return `<div class="inicio">${nav(logueado)}
-
-      <section class="i-hero i-rec" id="recorrido"><div class="i-rec-escena" id="recEscena">
-        <div class="i-rec-textos">
-          <div class="i-rec-t i-rec-hero" data-cap="0"><div class="i-hero-txt">
-            <div class="i-hero-tit"><span class="i-eyebrow">Música católica · Tiempo de Dios</span>
-            <h1>Tus cifrados,<br><em>listos para alabar.</em></h1></div>
-            <div class="i-hero-lado"><p class="i-hero-sub">La app para que tu ministerio toque cada canción en el tono correcto: acordes, letras y sets para la misa y el ensayo, sincronizados en el celular de todos.</p>
-            <div class="i-ctas"><a href="#suscribir/gratis" class="i-btn lg">Empieza gratis</a><a href="#planes" class="i-btn ghost claro">Ver planes</a></div>
-            <p class="i-mini">Sin tarjeta · Celular, tablet y computadora</p></div>
-          </div></div>
-          ${capitulo(1, "izq", "Transporte y tonos", "Cada quien en <em>su tono,</em> sin errores.", "Sube o baja el tono y los acordes se acomodan solos. Cada voz guarda el suyo; al abrir un set, todos ven la canción en su tono.")}
-          ${capitulo(2, "der", "Sets en vivo", "Del ensayo a la misa, <em>todos juntos.</em>", "Arma el set por momentos litúrgicos. Quien dirige marca la canción y la sección, y en el celular de todos cambia al momento.")}
-          ${capitulo(3, "izq", "PDF con tu marca", "Cancioneros <em>profesionales,</em> listos para imprimir.", "Portada, índice y los colores de tu ministerio. Una o dos columnas, con la estructura que elijas para cada canción.")}
-          ${capitulo(4, "der", "Señas para dirigir", "Un lenguaje <em>sin palabras</em> para tu equipo.", "Señas con las manos para indicar verso, coro, puente, repetir o terminar. Todos las aprenden en la app.")}
-        </div>
-        <div class="i-rec-tel" id="recTel">
-          ${pantalla(0, "demoPhone", demoPhoneHTML())}
-          ${pantalla(1, "demoTonos", demoTonosHTML(demo.tonos, demo.notacion))}
-          ${pantalla(2, "demoSetScreen", demo.setCancion !== null ? demoSetCancionHTML(demo.setCancion) : setListaHTML())}
-          ${pantalla(3, "demoPdfScreen", pantallaPdf())}
-          ${pantalla(4, "demoSenas", pantallaSenas)}
-          <div class="i-rec-p i-rec-fin" data-cap="5" aria-hidden="true"><div class="i-phone"><div class="i-rec-blanco"></div></div></div>
-        </div>
-      </div></section>
-
-      <section class="i-sec reveal"><div class="i-wrap">
-        <h2>Y mucho <em>más</em></h2>
-        <div class="i-grid">${FUNCIONES_EXTRA.map(([, t, d]) => `<div class="i-feat"><h3>${t}</h3><p>${d}</p></div>`).join("")}</div>
-      </div></section>
-
-      <div class="i-chips" aria-hidden="true"><div class="i-chips-row">
-        ${["Tonos por artista", "Sets litúrgicos", "En vivo", "Voces", "PDF con tu marca", "Sin internet", "Banco del colectivo", "Señas"].map(t => `<span class="i-chip">${esc(t)}</span>`).join("")}
-      </div></div>
-
-      <section class="i-sec alt reveal" id="planes"><div class="i-wrap">
-        <h2>Elige tu <em>plan</em></h2><p class="i-sub">Precio por ministerio, no por persona: todo tu equipo entra.</p>
-        <div class="i-periodo" role="radiogroup" aria-label="Periodo de pago"><button role="radio" aria-checked="${!est.anual}" class="${!est.anual ? "on" : ""}" data-periodo="mes">Mensual</button><button role="radio" aria-checked="${est.anual}" class="${est.anual ? "on" : ""}" data-periodo="anual">Anual <span>2 meses gratis</span></button></div>
-        <div class="i-planes">${PLANES.map(tarjetaPlan).join("")}</div>
-        <p class="i-nota">Pesos mexicanos con IVA incluido. ¿Son más de 10? Cada persona extra se suma a tu plan. Cambia de plan o cancela cuando quieras.</p>
-      </div></section>
-
-      <section class="i-sec reveal"><div class="i-wrap i-pasos">
-        <h2>Así de <em>fácil</em></h2>
-        <ol><li><b>Elige tu plan</b><span>Gratis para probar, Básico o Pro para todo tu ministerio.</span></li>
-          <li><b>Crea tu cuenta</b><span>Te llega un correo para poner tu contraseña.</span></li>
-          <li><b>Invita a tu equipo</b><span>Músicos y voces entran a los sets y guardan su tono.</span></li>
-          <li><b>¡A tocar!</b><span>Del ensayo a la misa, todos en la misma página.</span></li></ol>
-      </div></section>
-
-      <section class="i-cierre reveal"><div class="i-wrap">
-        <h2>Que la música lleve a <em>Dios.</em></h2>
-        <p>Nosotros nos encargamos de que los acordes estén en orden.</p>
-        <a href="#suscribir/basico" class="i-btn lg">Empezar con mi ministerio</a>
-      </div></section>
-
-      <footer class="i-pie"><div class="i-wrap">${LOGO}<span>CifraDios · hecho con ♥ por Tiempo de Dios</span><span class="sp"></span><a href="#entrar">Entrar</a></div></footer>
-    </div>`;
   }
 
   // ---------- Suscripción: 1 Tu cuenta · 2 Pago · 3 ¡Listo! ----------
@@ -310,7 +238,7 @@
         <div class="i-desglose"><span>Plan ${esc(p.nombre)} · ${p.incluye} personas</span><span>${dinero(p.mes)}/mes</span>${extras ? `<span>${extras} persona${extras === 1 ? "" : "s"} extra × ${dinero(p.extra)}</span><span>${dinero(extras * p.extra)}/mes</span>` : ""}${est.anual ? `<span>Anual: 12 meses por 10</span><span>× 10</span>` : ""}</div>`}
       <ul>${p.cosas.slice(0, 5).map(c => `<li>${esc(c)}</li>`).join("")}</ul>
       <div class="i-total"><span>Total ${gratis ? "" : est.anual ? "al año" : "al mes"}</span><b>${gratis ? "$0" : dinero(total) + " MXN"}</b></div>
-      <a href="#planes" class="i-lnk">Cambiar de plan</a></aside>`;
+      <a href="/#planes" class="i-lnk">Cambiar de plan</a></aside>`;
     let cuerpo = "";
     if (f.paso === 1) cuerpo = `<form class="i-form" id="ipaso1">
         <h2>Crea tu cuenta</h2><p class="i-sub">Con estos datos armamos tu ministerio en CifraDios.</p>
@@ -346,14 +274,52 @@
       </div></section></div>`;
   }
 
-  function vista(r, opt = {}) { return r.v === "suscribir" ? vSuscribir(r) : vConoce(r, opt.logueado); }
+  function vista(r) { return vSuscribir(r); }
 
   /** Deshace la animación de scroll del recorrido (al repintar la página pública o al salir de ella). */
   function salir() { if (mm) { mm.revert(); mm = null; } }
 
+  /** Suscripción, dentro de la app (/app/#suscribir/…). */
   function enlazar(r) {
     window.scrollTo(0, 0);
-    if (r.v === "planes") { const pl = $("#planes"); if (pl) requestAnimationFrame(() => pl.scrollIntoView({ behavior: "smooth" })); }
+    $$("[data-periodo]").forEach(b => b.onclick = () => { est.anual = b.dataset.periodo === "anual"; ss.set("ini-anual", est.anual); const y = scrollY; window.render(); requestAnimationFrame(() => scrollTo(0, y)); });
+    const f1 = $("#ipaso1");
+    if (f1) f1.onsubmit = e => {
+      e.preventDefault();
+      const f = flujo(); f.datos = { ...f.datos, nombre: f1.nombre.value.trim(), correo: f1.correo.value.trim(), ministerio: f1.ministerio.value.trim(), acepto: f1.acepto.checked };
+      f.paso = plan(r.p[0]).mes === 0 ? 3 : 2; ponFlujo(f); window.render();
+    };
+    $$("[data-pers]").forEach(b => b.onclick = () => { const f = flujo(), pl = plan(r.p[0]); f.datos = f.datos || {}; f.datos.personas = Math.min(200, Math.max(pl.incluye, (+f.datos.personas || pl.incluye) + +b.dataset.pers)); ponFlujo(f); window.render(); });
+    $$("[data-metodo]").forEach(b => b.onclick = () => { const f = flujo(); f.datos.metodo = b.dataset.metodo; ponFlujo(f); window.render(); });
+    const at = $("#iatras"); if (at) at.onclick = () => { const f = flujo(); f.paso = 1; ponFlujo(f); window.render(); };
+    const f2 = $("#ipaso2");
+    if (f2) f2.onsubmit = e => {
+      e.preventDefault();
+      const b = $("#ipagar"); b.disabled = true; b.innerHTML = `<span class="giro" aria-hidden="true"></span> Confirmando tu pago…`;
+      setTimeout(() => { const f = flujo(); f.paso = 3; f.folio = "CD-" + Date.now().toString(36).toUpperCase().slice(-6); ponFlujo(f); window.render(); }, 1800);
+    };
+    const al = $("#ialogin");
+    if (al) al.onclick = () => { const f = flujo(); try { localStorage.setItem("cifrados-correo-login", JSON.stringify(f.datos.correo || "")); } catch (e) {} ponFlujo({ paso: 1, datos: {} }); location.hash = "#entrar"; };
+  }
+
+  /** Página pública (sitio/index.html): pinta las pantallas de muestra y los planes, y arma el recorrido y los demos. */
+  function presentacion() {
+    const pon = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    pon("demoPhone", demoPhoneHTML()); pon("demoTonos", demoTonosHTML(demo.tonos, demo.notacion)); pon("demoSetScreen", setListaHTML());
+    pon("demoPdfScreen", pantallaPdf()); pon("demoSenas", pantallaSenas);
+    // con sesión iniciada en este navegador, «Abrir la app» en lugar de «Entrar» (Supabase guarda la sesión como sb-…-auth-token)
+    try {
+      const b = $("#iEntrar");
+      if (b && Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k))) { b.href = "/app/"; b.textContent = "Abrir la app →"; b.classList.remove("ghost"); }
+    } catch (e) {}
+    // planes: mensual o anual sin recargar la página
+    const pintaPlanes = () => {
+      const c = $(".i-planes"); if (c) c.innerHTML = PLANES.map(tarjetaPlan).join("");
+      $$("[data-periodo]").forEach(b => { const on = (b.dataset.periodo === "anual") === est.anual; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    };
+    pintaPlanes();
+    $$("[data-periodo]").forEach(b => b.onclick = () => { est.anual = b.dataset.periodo === "anual"; ss.set("ini-anual", est.anual); pintaPlanes(); });
+    $$('a[href="#planes"]').forEach(a => a.onclick = e => { e.preventDefault(); $("#planes").scrollIntoView({ behavior: "smooth" }); history.replaceState(null, "", "#planes"); });
     // las secciones aparecen al llegar a ellas con el scroll
     const obs = new IntersectionObserver((entries) => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); } });
@@ -438,24 +404,6 @@
       });
     }
 
-    $$("[data-periodo]").forEach(b => b.onclick = () => { est.anual = b.dataset.periodo === "anual"; ss.set("ini-anual", est.anual); const y = scrollY; window.render(); requestAnimationFrame(() => scrollTo(0, y)); });
-    const f1 = $("#ipaso1");
-    if (f1) f1.onsubmit = e => {
-      e.preventDefault();
-      const f = flujo(); f.datos = { ...f.datos, nombre: f1.nombre.value.trim(), correo: f1.correo.value.trim(), ministerio: f1.ministerio.value.trim(), acepto: f1.acepto.checked };
-      f.paso = plan(r.p[0]).mes === 0 ? 3 : 2; ponFlujo(f); window.render();
-    };
-    $$("[data-pers]").forEach(b => b.onclick = () => { const f = flujo(), pl = plan(r.p[0]); f.datos = f.datos || {}; f.datos.personas = Math.min(200, Math.max(pl.incluye, (+f.datos.personas || pl.incluye) + +b.dataset.pers)); ponFlujo(f); window.render(); });
-    $$("[data-metodo]").forEach(b => b.onclick = () => { const f = flujo(); f.datos.metodo = b.dataset.metodo; ponFlujo(f); window.render(); });
-    const at = $("#iatras"); if (at) at.onclick = () => { const f = flujo(); f.paso = 1; ponFlujo(f); window.render(); };
-    const f2 = $("#ipaso2");
-    if (f2) f2.onsubmit = e => {
-      e.preventDefault();
-      const b = $("#ipagar"); b.disabled = true; b.innerHTML = `<span class="giro" aria-hidden="true"></span> Confirmando tu pago…`;
-      setTimeout(() => { const f = flujo(); f.paso = 3; f.folio = "CD-" + Date.now().toString(36).toUpperCase().slice(-6); ponFlujo(f); window.render(); }, 1800);
-    };
-    const al = $("#ialogin");
-    if (al) al.onclick = () => { const f = flujo(); try { localStorage.setItem("cifrados-correo-login", JSON.stringify(f.datos.correo || "")); } catch (e) {} ponFlujo({ paso: 1, datos: {} }); location.hash = "#entrar"; };
 
     // ========== Demos interactivos: eventos (delegación) ==========
     const root = $(".inicio");
@@ -513,7 +461,9 @@
         return;
       }
     });
+    // llegando a /#planes, se baja ya con el recorrido armado (su espacio cambia dónde quedan los planes)
+    if (location.hash === "#planes") addEventListener("load", () => { const pl = $("#planes"); if (pl) pl.scrollIntoView(); });
   }
 
-  window.INICIO = { vista, enlazar, salir, PLANES };
+  window.INICIO = { vista, enlazar, salir, presentacion, PLANES };
 })();

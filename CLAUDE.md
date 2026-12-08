@@ -15,10 +15,10 @@ Librería de cifrados compartida por todos los ministerios de Tiempo de Dios: tr
 - Cambios a cualquier archivo de `app/` → subir `VERSION` en `app/sw.js`.
 
 ## Probar
-`cd app && python3 -m http.server 8000`. Sin `config.publico.js` lleno corre en modo local (IndexedDB).
+`python3 -m http.server 8000` desde la raíz del repo: la app en `/app/` y la página pública en `/sitio/`. Sin `config.publico.js` lleno la app corre en modo local (IndexedDB). Las redirecciones del `.htaccess` solo se prueban con Apache (el de macOS no puede leer `~/Documents`: copiar `app/`, `sitio/` y `.htaccess` a otra carpeta).
 
 ## Despliegue
 - Producción: `cifrados.tiempodedios.mx` (Hostinger). Repo `github.com/Tiempo-de-Dios/cifrados-tdd` (organización de GitHub de Tiempo de Dios desde el 2 de diciembre de 2026; antes `DESSuarez`), rama `main`.
-- GitHub Actions por FTP (`.github/workflows/desplegar.yml`) en cada push a `main`, igual que la Bitácora. Secretos: `FTP_SERVIDOR`, `FTP_USUARIO`, `FTP_CONTRASENA` (cuenta FTP limitada a la carpeta del subdominio). El `.htaccess` sirve solo `app/`.
+- GitHub Actions por FTP (`.github/workflows/desplegar.yml`) en cada push a `main`, igual que la Bitácora. Secretos: `FTP_SERVIDOR`, `FTP_USUARIO`, `FTP_CONTRASENA` (cuenta FTP limitada a la carpeta del subdominio). El `.htaccess` sirve `sitio/` en la raíz (página pública, la que se indexa) y `app/` en `/app/` (con `noindex`); lo que antes vivía en la raíz va con 301 a `/app/`, y las ligas viejas con `#` las reenvía `sitio/index.html`. Nunca borrar `sitio/sw.js`.
 - Supabase: proyecto propio `cifrados-tdd` (no el de la Bitácora, para no mezclar cuentas).
 - Después: Capacitor para Mac y iPhone con el mismo código.

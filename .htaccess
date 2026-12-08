@@ -1,11 +1,18 @@
-# Hostinger clona el repo completo; solo se sirve app/
+# Hostinger clona el repo completo. Se sirven dos carpetas:
+#   sitio/ → la página pública, en la raíz (cifrados.tiempodedios.mx/)
+#   app/   → la app, en /app/ tal cual
 RewriteEngine On
-RewriteCond %{REQUEST_URI} !^/app/
-RewriteRule ^(.*)$ app/$1 [L]
-Header set X-Robots-Tag "noindex, nofollow"
+RewriteRule ^app$ /app/ [R=301,L]
+RewriteRule ^(app|sitio)/ - [L]
+RewriteRule ^$ sitio/index.html [L]
+RewriteRule ^(robots\.txt|sitemap\.xml|sw\.js)$ sitio/$1 [L]
+RewriteRule ^favicon\.ico$ app/favicon.ico [L]
+# Todo lo demás es de cuando la app vivía en la raíz (index.html, íconos, el logo de los correos…): sigue en /app/, sin 404
+RewriteRule ^(.*)$ /app/$1 [R=301,L]
+# La app no se indexa (lleva <meta name="robots" content="noindex">); la página pública sí.
 # La app cambia seguido: el navegador siempre pregunta si hay versión nueva (Hostinger ponía 7 días de caché).
 # Las imágenes sí pueden quedarse en caché.
-<FilesMatch "\.(html|js|css|json|webmanifest)$">
+<FilesMatch "\.(html|js|css|json|webmanifest|txt|xml)$">
   Header set Cache-Control "no-cache, must-revalidate"
   Header unset Expires
 </FilesMatch>

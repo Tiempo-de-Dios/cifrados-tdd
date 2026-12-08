@@ -90,3 +90,26 @@ h1 em,.t-pantalla em,.t-seccion em{font-style:normal;color:var(--flame)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ── Cifrado: lo que dibuja cifrado.js (secciones, acordes sobre la sílaba). Lo usan la app y las pantallas de muestra de la página pública ── */
+.csec{break-inside:avoid;margin:0 0 1.1em;scroll-margin-top:90px;border-radius:12px;transition:background .3s}
+.csec.vivo{background:color-mix(in srgb,var(--flame) 8%,transparent);box-shadow:-10px 0 0 color-mix(in srgb,var(--flame) 8%,transparent),10px 0 0 color-mix(in srgb,var(--flame) 8%,transparent)}
+.csn{display:inline-flex;align-items:center;gap:8px;margin:0 0 .35em;font:900 .62em var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--fg)}
+.csn::before{content:"";width:5px;height:1.25em;border-radius:3px;background:var(--sc)}
+.sinsec .csn::before{display:none}
+.cl{white-space:pre-wrap;min-height:1em}
+.cl-con{display:flex;flex-wrap:wrap;align-items:flex-end;white-space:normal;margin:.15em 0}
+.cw{display:inline-flex;white-space:nowrap}
+.cp{display:inline-flex;flex-direction:column}
+.ca-row{font-size:.86em;line-height:1.2;min-height:1.2em}
+.cly{white-space:pre}
+.ck{font-family:var(--display);font-weight:800;color:var(--acorde);padding-right:.45em;font-stretch:105%}
+.ck.cr{color:var(--tenue);font-weight:500}
+.ck.ca{font-family:var(--mono);font-weight:500;color:var(--tenue);font-size:.85em;font-style:normal}
+.ck.cx{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.cl-ac{display:flex;flex-wrap:wrap;gap:.2em .6em;margin:.15em 0}
+.cl-ac .ck{font-size:.86em}
+.cvac{height:.6em}
+.cnota{margin:.2em 0;font:500 .7em var(--mono);color:var(--tenue)}
+.ctab{font:500 .7em/1.3 var(--mono);background:var(--surface);border-radius:10px;padding:10px 12px;overflow-x:auto;margin:.3em 0}
+.sinacordes .ca-row,.sinacordes .cl-ac{display:none}
