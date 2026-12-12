@@ -363,11 +363,29 @@
             if (c !== demo.pdfColor) { demo.pdfColor = c; pdf.style.setProperty("--pdf-c", c); $$(".i-pdf-dot", pdf).forEach(d => d.classList.toggle("on", d.dataset.pdfColor === c)); }
           }
         };
+        // Cuerpo del celular (grosor y cantos) e inclinación hacia el cursor; los estilos están en inicio.css
+        const inc = $("#recInc"), cuerpo = document.createElement("div");
+        cuerpo.className = "i-rec-cuerpo"; cuerpo.setAttribute("aria-hidden", "true");
+        cuerpo.innerHTML = Array.from({ length: 8 }, (_, n) => `<i style="--n:${n}"></i>`).join("") + "<b></b><b></b>";
+        inc.append(cuerpo);
+        const tope = v => Math.max(-1, Math.min(1, v));
+        const mira = e => { // hasta 6° a los lados y 4° arriba/abajo, según qué tan lejos del celular anda el cursor
+          if (e.pointerType === "touch") return;
+          const c = tel.getBoundingClientRect();
+          inc.style.setProperty("--iy", (tope((e.clientX - c.left - c.width / 2) / 360) * 6).toFixed(2));
+          inc.style.setProperty("--ix", (tope((e.clientY - c.top - c.height / 2) / 360) * -4).toFixed(2));
+        };
+        const suelta = () => { inc.style.setProperty("--ix", 0); inc.style.setProperty("--iy", 0); };
+        escena.addEventListener("pointermove", mira); escena.addEventListener("pointerleave", suelta);
+        const inclina = t => { // sin inclinación mientras entra (va con fade, sin 3D), de canto (se vería la espalda) ni al entrar a la pantalla
+          const ry = gsap.getProperty(tel, "rotationY") * Math.PI / 180;
+          inc.style.setProperty("--k", (Math.cos(ry) ** 2 * Math.max(0, Math.min(1, (t - 1) / 0.25, (10.9 - t) / 0.7))).toFixed(3));
+        };
         gsap.set(tel, { transformPerspective: 1400 });
         gsap.set([1, 2, 3, 4].map(T), { autoAlpha: 0, y: 40, yPercent: ancho ? -50 : 0 });
         gsap.set([1, 2, 3, 4, 5].map(P), { autoAlpha: 0 });
         // onUpdate va en la línea de tiempo (no en el ScrollTrigger): con scrub suavizado sigue avanzando después del último scroll
-        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: () => alAvanzar(tl.time()), scrollTrigger: { trigger: escena, start: () => "top " + barra.offsetHeight, end: () => "+=" + Math.round(innerHeight * 5.5), pin: true, scrub: ScrollTrigger.isTouch === 1 ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
+        const tl = gsap.timeline({ defaults: { ease: "power2.inOut" }, onUpdate: () => { alAvanzar(tl.time()); inclina(tl.time()); }, scrollTrigger: { trigger: escena, start: () => "top " + barra.offsetHeight, end: () => "+=" + Math.round(innerHeight * 5.5), pin: true, scrub: ScrollTrigger.isTouch === 1 ? true : 0.6, anticipatePin: 1, invalidateOnRefresh: true } });
         // Portada: solo el texto; con el primer scroll el celular entra subiendo con fade mientras el título se va
         tl.fromTo(tel, { x: 0, y: () => alto() * 0.4 + dy(), rotationX: 22, rotationY: 0, scale: base * 1.06, autoAlpha: 0 }, { y: dy, rotationX: 0, scale: base, autoAlpha: 1, duration: 1, ease: "power4.out" }, 0)
           .to(T(0), { autoAlpha: 0, y: -60, duration: 0.35, ease: "power2.out" }, 0)
@@ -400,7 +418,7 @@
           .to(tel, { x: 0, y: 0, rotationY: 0, duration: 0.7 }, 10.2)
           .to(P(4), { autoAlpha: 0, duration: 0.4 }, 10.5).to(P(5), { autoAlpha: 1, duration: 0.4 }, 10.5)
           .to(tel, { scale: zoom, duration: 1.2, ease: "power2.in" }, 10.9);
-        return () => rec.classList.remove("vivo");
+        return () => { rec.classList.remove("vivo"); cuerpo.remove(); escena.removeEventListener("pointermove", mira); escena.removeEventListener("pointerleave", suelta); };
       });
     }
 

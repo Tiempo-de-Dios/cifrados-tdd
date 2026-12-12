@@ -121,10 +121,10 @@
 .i-m-letra{font-size:14px;line-height:1.5;margin-bottom:5px}
 /* Recorrido: un solo celular que cambia de perspectiva y de pantalla con el scroll (lo arma enlazar() con GSAP y le pone .vivo).
    Sin .vivo (sin GSAP o con «reducir movimiento») los capítulos quedan uno debajo de otro, cada uno con su pantalla al lado. */
-.i-rec{--tw:280px;--th:560px}
+.i-rec{--tw:280px;--th:560px;--tr:44px;--tg:14px;--canto:color-mix(in srgb,#fff 28%,var(--night))} /* ancho, alto, radio, grosor y color del canto del celular */
 .i-rec .i-phone{width:var(--tw);height:var(--th)}
 .i-rec-escena{max-width:var(--i-max);margin:0 auto;padding:clamp(40px,6vw,72px) max(var(--m),env(safe-area-inset-left,0px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(48px,8vw,112px) clamp(32px,5vw,72px);align-items:center}
-.i-rec-textos,.i-rec-tel{display:contents}
+.i-rec-textos,.i-rec-tel,.i-rec-inc{display:contents}
 .i-rec-t{grid-column:1;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .i-rec-p{grid-column:2;display:flex;justify-content:center}
 .i-rec-t:nth-child(1){grid-row:1;grid-column:1/-1;align-items:stretch;justify-content:center;min-height:calc(100vh - 65px - clamp(40px,6vw,72px));min-height:calc(100svh - 65px - clamp(40px,6vw,72px))}.i-rec-p:nth-child(1){grid-row:2;grid-column:1/-1}
@@ -145,7 +145,22 @@
 .i-rec.vivo .i-rec-t.izq,.i-rec.vivo .i-rec-t.der{top:50%;width:min(42%,520px)}
 .i-rec.vivo .i-rec-t.izq{left:max(var(--m),env(safe-area-inset-left,0px))}
 .i-rec.vivo .i-rec-t.der{right:max(var(--m),env(safe-area-inset-right,0px))}
-.i-rec.vivo .i-rec-tel{display:block;position:absolute;left:50%;top:50%;z-index:1;width:var(--tw);height:var(--th);margin:calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);will-change:transform}
+.i-rec.vivo .i-rec-tel{display:block;position:absolute;left:50%;top:50%;z-index:1;width:var(--tw);height:var(--th);margin:calc(var(--th) / -2) 0 0 calc(var(--tw) / -2);will-change:transform;transform-style:preserve-3d}
+/* Inclinación: el celular voltea un poco hacia el cursor. --ix/--iy (grados) los pone presentacion() y se suavizan aquí;
+   --k la apaga cuando el celular queda de canto o entra a su pantalla. Sin @property solo se pierde la suavidad. */
+@property --ix{syntax:"<number>";inherits:false;initial-value:0}
+@property --iy{syntax:"<number>";inherits:false;initial-value:0}
+.i-rec.vivo .i-rec-inc{display:block;position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 50% calc(var(--tg) / -2);transform:rotateX(calc(var(--ix) * var(--k,0) * 1deg)) rotateY(calc(var(--iy) * var(--k,0) * 1deg));transition:--ix .7s var(--ease),--iy .7s var(--ease)}
+/* Cuerpo: capas apiladas hacia atrás (dan el grosor también en las esquinas redondas) y los dos cantos rectos con sus botones.
+   La primera capa es Noche para que al cambiar de pantalla no se transparente el canto. Lo arma presentacion(). */
+.i-rec-cuerpo,.i-rec-cuerpo i,.i-rec-cuerpo b{position:absolute;inset:0;pointer-events:none}
+.i-rec-cuerpo{transform-style:preserve-3d}
+.i-rec-cuerpo i{border-radius:var(--tr);background:var(--canto);transform:translateZ(calc(var(--n) * var(--tg) / -7))}
+.i-rec-cuerpo i:first-child{background:var(--night);transform:translateZ(-1px)}
+.i-rec-cuerpo b{inset:var(--tr) auto var(--tr) 0;width:var(--tg);background:var(--canto);transform-origin:0 50%;transform:rotateY(90deg)}
+.i-rec-cuerpo b+b{left:100%}
+.i-rec-cuerpo b::before,.i-rec-cuerpo b::after{content:"";position:absolute;left:5px;right:5px;top:16%;height:9%;border-radius:2px;background:rgba(255,255,255,.28)}
+.i-rec-cuerpo b::after{top:28%}.i-rec-cuerpo b+b::before{top:22%;height:14%}.i-rec-cuerpo b+b::after{content:none}
 .i-rec.vivo .i-rec-p{display:block;position:absolute;inset:0}
 @media (max-width:899px){
   .i-rec-escena{grid-template-columns:1fr}
@@ -156,7 +171,7 @@
   .i-rec.vivo .i-rec-t.izq,.i-rec.vivo .i-rec-t.der{top:20px;left:var(--m);right:var(--m);width:auto;gap:12px}
   .i-rec.vivo .i-rec-t h2{font-size:clamp(28px,8.4vw,40px)}.i-rec.vivo .i-rec-t p{font-size:15px}
 }
-@media (max-width:560px){.i-rec{--tw:240px;--th:480px}.i-rec-blanco{border-radius:37px}}
+@media (max-width:560px){.i-rec{--tw:240px;--th:480px;--tr:38px;--tg:12px}.i-rec-blanco{border-radius:37px}}
 /* aparecen al llegar a ellas con el scroll */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .reveal.visible{opacity:1;transform:none}
